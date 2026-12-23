@@ -1,4 +1,4 @@
-name: Refresh activity cards
+name: Refresh latest commits
 on:
   schedule:
     - cron: '30 20 * * *' # 2am in India
@@ -9,22 +9,17 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.ACTIVITY_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - if: env.GH_TOKEN == ''
-        run: echo "::notice::Add an ACTIVITY_TOKEN secret to refresh the cards."
-      - if: env.GH_TOKEN != ''
-        uses: actions/checkout@v4
-      - if: env.GH_TOKEN != ''
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: env.GH_TOKEN != ''
-        run: |
+      - run: |
           pip install -q fonttools brotli uharfbuzz
           python scripts/fetch.py
           python scripts/draw.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets data
-          git diff --cached --quiet || (git commit -qm 'Refresh activity' && git push)
+          git diff --cached --quiet || (git commit -qm 'Refresh latest commits' && git push)
