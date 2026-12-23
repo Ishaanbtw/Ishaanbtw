@@ -37,7 +37,7 @@ def write(name, al, rgb, how):
     with tempfile.NamedTemporaryFile(suffix='.png') as f:
         f.write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')); f.flush()
         subprocess.run(['cwebp', '-quiet', *how, f.name, '-o', f'{ROOT}/art/{name}.webp'], check=True)
-for th, rgb, k in (('dark', (241, 241, 238), 1), ('light', (42, 41, 39), .42)):
+for th, rgb, k in (('dark', (241, 241, 238), 1), ('light', (255, 201, 92), 1.75)):
     for n, w, h in (('wide', 846, 184), ('phone', 411, 198)):
         save(f'light-{n}-{th}-0', paint(w, h, 3, 'haze', .20 * k), rgb)
         save(f'light-{n}-{th}-1', paint(w, h, 21, 'rays', .20 * k * (1 if th == 'dark' else .7)), rgb)
@@ -47,8 +47,7 @@ for th, rgb, k in (('dark', (241, 241, 238), 1), ('light', (42, 41, 39), .42)):
 # Two states per card (shadow with light on top, in one image); draw.py lets them take turns.
 import json
 #         height, row, two spots each: centre x, centre y, half width, half length (px), lean in degrees
-CARDS = {'career': (225, 0, (330, -10, 70, 230, 24), (235, -20, 95, 200, 14)),     # a slanted shaft from the right
-         'commits': (225, 0, (20, 0, 190, 120, -50), (90, -20, 230, 95, -20)),      # a low wash from the left corner
+CARDS = {'career': (225, 0, (330, -10, 70, 230, 24), (235, -20, 95, 200, 14)),     # a slanted shaft from the right, over the bricks
          'n45': (216, 1, (150, 80, 62, 330, -58), (260, 70, 74, 330, -50)),         # a long band across the icons
          'rive': (216, 1, (258, 135, 92, 74, 0), (180, 70, 120, 78, 30)),           # a small pool that follows the brick
          'site': (216, 2, (395, 60, 105, 190, 12), (190, 80, 82, 130, -8)),         # from the side, then over the phone
@@ -56,7 +55,7 @@ CARDS = {'career': (225, 0, (330, -10, 70, 230, 24), (235, -20, 95, 200, 14)),  
 SHADE = np.array([5, 7, 10.])   # the page's own colour in deep shadow, so the cards belong to it
 rims = {}
 for k, (n, (h, row, *spots)) in enumerate(CARDS.items()):
-    x, y = np.meshgrid(np.arange(411) + .5, np.arange(h) + .5); v = y / h; pic = h == 216
+    k += k > 0; x, y = np.meshgrid(np.arange(411) + .5, np.arange(h) + .5); v = y / h; pic = h == 216
     for i, (cx, cy, rw, rl, lean) in enumerate(spots):
         t = np.radians(lean); dx, dy = x - cx, y - cy; p, q = dx * np.cos(t) + dy * np.sin(t), -dx * np.sin(t) + dy * np.cos(t)
         smoke = noise2(p / 95 + 20 + 7 * k, q / 210 + 9 + 3 * i, 31 + k)
@@ -64,8 +63,8 @@ for k, (n, (h, row, *spots)) in enumerate(CARDS.items()):
         calm = 1 - smooth((v - .55) / .12) * smooth((330 - x) / 110) if pic else 1   # keep the pictures' own fade under the titles
         r = np.random.default_rng(10 * k + i)
         sh = (.64 if pic else .32) * (1 - L) * calm
-        l = np.clip((.10, .10, .07)[row] * L * (1 + .13 * r.normal(size=L.shape)), 0, 1)
-        al = l + sh * (1 - l); g = np.where(al > 0, l / np.maximum(al, 1e-6), 0)[..., None]
+        grain = 1 + .13 * r.normal(size=L.shape)
+        l = np.clip((.10, .10, .07)[row] * L * grain, 0, 1); al = l + sh * (1 - l); g = np.where(al > 0, l / np.maximum(al, 1e-6), 0)[..., None]
         save(f'fall-{n}-{i+1}', np.round(al * 255).astype(np.uint8), np.round(g * np.array([241, 241, 238.]) + (1 - g) * SHADE).astype(np.uint8), ('-q', '72', '-alpha_q', '90', '-m', '6'))
         rims[f'{n}-{i+1}'] = [round(float(u) * (.34, .17, .06)[row], 3) for u in L[4, np.linspace(0, 410, 13).astype(int)]]   # the lit top edge, weaker further from the lamp
 json.dump(rims, open(ROOT + '/art/rims.json', 'w'))

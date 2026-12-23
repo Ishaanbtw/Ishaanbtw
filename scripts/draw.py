@@ -73,37 +73,38 @@ for th, c in THEMES.items():
         o = ''
         for t, w, k in parts: p, x = path(t, x, y, size, w, k, track=-size * .02); o += f'<path fill="{c["t1"]}" d="{p}"/>'
         return o
-    glow = '#f1f1ee' if th == 'dark' else '#2a2927'; BAR = 8
+    glow = '#f1f1ee' if th == 'dark' else '#e89a35'; BAR = 8
     def lit(n, w, h):   # the painted light (scripts/light.py): steady haze, plus two sets of rays taking turns
         img = lambda i, cl: f'<image class="{cl}" y="{BAR}" width="{w}" height="{h-BAR}" preserveAspectRatio="none" href="data:image/webp;base64,{base64.b64encode(open(f"{ROOT}/art/light-{n}-{th}-{i}.webp", "rb").read()).decode()}"/>'
-        ends = ''.join(f'<stop offset="{t}" stop-color="{glow}" stop-opacity="{v*(.9 if th == "dark" else .5):.2f}"/>' for t, v in ((0, 0), (.1, .1), (.2, .55), (.31, .3), (.44, .95), (.52, 1), (.63, .45), (.76, .75), (.9, .12), (1, 0)))
+        ends = ''.join(f'<stop offset="{t}" stop-color="{glow}" stop-opacity="{v*.9:.2f}"/>' for t, v in ((0, 0), (.1, .1), (.2, .55), (.31, .3), (.44, .95), (.52, 1), (.63, .45), (.76, .75), (.9, .12), (1, 0)))
         return (f'<defs><linearGradient id="u">{ends}</linearGradient></defs>' + img(0, 'h') + img(1, 'l1') + img(2, 'l2')
          + f'<rect x=".5" y=".5" width="{w-1}" height="{BAR-1}" rx="2.5" fill="{c["pill"]}" stroke="{c["line"]}"/><rect class="h" x="3" y="{BAR-1}" width="{w-6}" height="1" fill="url(#u)"/>')
     def stars(w, h, count, words):   # words: the box the text needs, kept clear
-        if th == 'light': return ''   # on white they only look like dust
+        ink, big = (c['t1'], 1) if th == 'dark' else ('#d07a10', 1.35)   # deep amber on white, a touch larger, or the twinkle is lost
         rnd, o, got = random.Random(7), '', []
         while len(got) < count:
             x, y = rnd.uniform(8, w - 8), 20 + (h - 32) * rnd.random() ** 1.4   # thicker towards the top
             if x < words[1] and words[0] < y < words[2] or any((x - p) ** 2 + (y - q) ** 2 < 320 for p, q in got): continue
             got.append((x, y)); i = len(got); t = f'animation-duration:{rnd.uniform(2.2, 5):.1f}s;animation-delay:-{rnd.uniform(0, 5):.1f}s'
             if i % 6 == 0:   # a few four-point sparkles that open and close
-                r = rnd.uniform(2.6, 3.8); q = r * .16
-                o += f'<g transform="translate({x:.1f} {y:.1f})"><path class="p" style="{t}" d="M0 {-r:.1f}L{q:.2f} {-q:.2f}L{r:.1f} 0L{q:.2f} {q:.2f}L0 {r:.1f}L{-q:.2f} {q:.2f}L{-r:.1f} 0L{-q:.2f} {-q:.2f}z" fill="{c["t1"]}" opacity=".7"/></g>'
+                r = rnd.uniform(2.6, 3.8) * big; q = r * .16
+                o += f'<g transform="translate({x:.1f} {y:.1f})"><path class="p" style="{t}" d="M0 {-r:.1f}L{q:.2f} {-q:.2f}L{r:.1f} 0L{q:.2f} {q:.2f}L0 {r:.1f}L{-q:.2f} {q:.2f}L{-r:.1f} 0L{-q:.2f} {-q:.2f}z" fill="{ink}" opacity=".7"/></g>'
             else:
                 a = rnd.uniform(.45, .95) * (1 - y / h * .4)
-                o += f'<circle class="s" style="--o:{a:.2f};{t}" cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.45, .85):.2f}" fill="{c["t1"]}" opacity="{a:.2f}"/>'
+                o += f'<circle class="s" style="--o:{a:.2f};{t}" cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.45, .85)*big:.2f}" fill="{ink}" opacity="{a:.2f}"/>'
         return o
     def dust(w, h, count):   # specks floating through the light
         rnd, o = random.Random(4), ''
-        for _ in range(count if th == 'dark' else 0):
+        for _ in range(count if th == 'dark' else count // 2):
             x, y, r = w * rnd.uniform(.2, .8), rnd.uniform(16, h * .42), rnd.uniform(.6, 1.15)
             o += f'<circle class="m" style="--x:{rnd.uniform(-26, 26):.0f}px;--y:{rnd.uniform(14, 40):.0f}px;--o:{.3/r:.2f};animation-duration:{rnd.uniform(8, 15):.1f}s;animation-delay:-{rnd.uniform(0, 15):.1f}s" cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{glow}" opacity="0"/>'
         return o
     ALIVE = ('.l1{opacity:.75;animation:l 9s ease-in-out infinite}.l2{opacity:.45;animation:l 9s ease-in-out -4.5s infinite}.h{animation:h 7s ease-in-out infinite}@keyframes l{0%,100%{opacity:1}50%{opacity:.12}}@keyframes h{0%,100%{opacity:1}42%{opacity:.78}60%{opacity:.92}}'
-     + ('@keyframes s{0%,100%{opacity:var(--o)}50%{opacity:.06}}.s{animation:s 4s ease-in-out infinite}@keyframes p{0%,55%,100%{transform:scale(.25);opacity:.25}78%{transform:scale(1);opacity:1}}.p{animation:p 4s ease-in-out infinite}@keyframes m{0%{transform:none;opacity:0}25%,70%{opacity:var(--o)}100%{transform:translate(var(--x),var(--y));opacity:0}}.m{animation:m 11s linear infinite}' if th == 'dark' else ''))
+     + '@keyframes s{0%,100%{opacity:var(--o)}50%{opacity:.06}}.s{animation:s 4s ease-in-out infinite}@keyframes p{0%,55%,100%{transform:scale(.25);opacity:.25}78%{transform:scale(1);opacity:1}}.p{animation:p 4s ease-in-out infinite}'
+     + '@keyframes m{0%{transform:none;opacity:0}25%,70%{opacity:var(--o)}100%{transform:translate(var(--x),var(--y));opacity:0}}.m{animation:m 11s linear infinite}')
     end, said = [('engineers', 500, 'i'), ('.', 450, 's')], 'I’m Ishaan, a product designer who engineers.'
-    save('banner-wide', th, 846, 192, lit('wide', 846, 192) + dust(846, 192, 16) + stars(846, 192, 56, (84, 748, 142)) + line([('I’m Ishaan, a product designer who ', 450, 's')] + end, 0, 124, 36), said, ALIVE)
-    save('banner-phone', th, 411, 206, lit('phone', 411, 206) + dust(411, 206, 10) + stars(411, 206, 32, (68, 400, 164)) + line([('I’m Ishaan, a product', 450, 's')], 0, 104, 34) + line([('designer who ', 450, 's')] + end, 0, 146, 34), said, ALIVE)
+    save('head-wide', th, 846, 148, lit('wide', 846, 148) + dust(846, 148, 16) + stars(846, 148, 50, (84, 748, 142)) + line([('I’m Ishaan, a product designer who ', 450, 's')] + end, 0, 124, 36), said, ALIVE)
+    save('head-phone', th, 411, 170, lit('phone', 411, 170) + dust(411, 170, 10) + stars(411, 170, 28, (68, 400, 164)) + line([('I’m Ishaan, a product', 450, 's')], 0, 104, 34) + line([('designer who ', 450, 's')] + end, 0, 146, 34), said, ALIVE)
     for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill')]:
         px = 14 if kind else 9; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
         f = c['on'] if kind == 'solid' else c['t1'] if kind else c['t2']
@@ -116,7 +117,7 @@ for th, c in THEMES.items():
         ('linkedin', 'LinkedIn', f'<path d="M11 14v6.5M14.8 20.5V14M14.8 17c0-1.9 1.1-3 2.700-3s2.5 1.1 2.5 3v3.5"/><circle cx="11" cy="10.6" r="1.1" fill="{c["t1"]}" stroke="none"/>')]:
         d, e = path(label, 28, 20, 14, 500); w = round(e + 14, 1) if n == 'resume' else 31   # only the resume needs its name
         button(f'icon-{n}', th, w + (0 if n == 'linkedin' else 5), f'<rect x=".5" y=".5" width="{w-1}" height="29" rx="14.5" fill="{c["pill"]}" stroke="{c["line"]}"/><g fill="none" stroke="{c["t1"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{g}</g>' + (f'<path fill="{c["t1"]}" d="{d}"/>' if n == 'resume' else ''), label, 14)
-    DIM, R = c['t3'], 363   # R: the room inside each card
+    DIM, R = c['t3'], 411   # R: the width of a column
     drop = lambda x, y, i, b: f'<g transform="translate({x:.2f} {y})"><g class="b" style="animation-delay:{.15+i*.16:.2f}s">{b}</g></g>'
     # career: a brick timeline to scale. One stud is two months, from Jan 2022. The last brick grows with time
     now = dt.date.today(); DONE = -(-((now.year - 2022) * 12 + now.month) // 2); N2 = DONE + 3; V = R / N2
@@ -134,12 +135,19 @@ for th, c in THEMES.items():
     LIVE = f'@keyframes a{{from{{opacity:0}}to{{opacity:1}}}}@keyframes g{{0%,14%{{transform:none}}52%,62%{{transform:translateX(var(--d))}}100%{{transform:none}}}}@keyframes k{{0%,100%{{opacity:0}}50%{{opacity:.5}}}}@keyframes r{{0%{{transform:none;opacity:.55}}70%,100%{{transform:scale(2.8);opacity:0}}}}.a{{animation:a .01s 1.5s both}}.g{{animation:g 6s cubic-bezier(.45,0,.55,1) 1.6s infinite}}.k{{animation:k 2s ease-in-out 1.6s infinite}}.r{{animation:r 2s ease-out 1.6s infinite}}'
     # latest commits: a 1 by 1 brick each, coloured by project, moving like Cypherock's, one after another
     com, HUE = A['log'][:3], {'Portfolio': BLU, 'Rive-Claude-Setup': RED, 'n45-storybook': YEL}
-    says, right = T('Latest commits', 0, 40, 14, DIM), ''
-    for i, (t, r, _, m) in enumerate(com):
-        y = 70 + i * 49
-        b, w = brick(1, 1, 16, HUE.get(r, GRN)), 1.6 + i * .35
-        right += f'<g transform="translate(0 {y+6})"><g class="a"><g class="g" style="--d:16px;animation-delay:{w:.2f}s">{b}</g></g></g>'
-        right += drop(0, y + 6, i + 3, b + f'<rect class="k" width="16" height="16" fill="#fff" opacity="0" style="animation-delay:{w:.2f}s"/>'); says += T(fit(m, 15.5, R - 42, 450), 42, y + 9, 15.5, c['t1'], 450) + T(f'{r}, {nice(t)}', 42, y + 29, 13.5, DIM)
+    # drawn like a git graph: every project has its own dotted line, branching off the one before it
+    lanes = list(dict.fromkeys(r for _, r, _, _ in com)); X = lambda k: 8 + 28 * k; Y = lambda i: 84 + 49 * i; tx = max(44, X(len(lanes) - 1) + 22); used = []
+    wire = f'M{X(0)} {Y(0)}V212'
+    for k, r in enumerate(lanes[1:], 1): y = Y([q for _, q, _, _ in com].index(r)); wire += f'M{X(k-1)} {y-41}C{X(k-1)} {y-22} {X(k)} {y-34} {X(k)} {y-12}V212'
+    says = T('Latest commits', 0, 40, 14, DIM)
+    right = (f'<linearGradient id="dots" gradientUnits="userSpaceOnUse" x1="0" y1="{Y(2)}" x2="0" y2="208"><stop stop-color="{DIM}" stop-opacity=".75"/><stop offset="1" stop-color="{DIM}" stop-opacity="0"/></linearGradient>'
+     + f'<path d="{wire}" fill="none" stroke="url(#dots)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0 6"/>')
+    for i, (t, r, sha, m) in enumerate(com):
+        x, y = X(lanes.index(r)) - 8, Y(i) - 14
+        hue = next(q for q in (HUE.get(r, GRN), YEL, GRN, BLU, RED) if q not in used); used.append(hue); b = brick(1, 1, 16, hue)   # the project's colour, or a fresh one if a neighbour has it
+        if i == 0: right += f'<g transform="translate({x} {y+6})"><g class="a"><g class="g" style="--d:16px">{b}</g></g></g>'   # only the newest commit keeps moving
+        right += drop(x, y + 6, i + 3, b + ('<rect class="k" width="16" height="16" fill="#fff" opacity="0"/>' if i == 0 else ''))
+        says += T(fit(m, 15.5, R - tx, 450), tx, y + 9, 15.5, c['t1'], 450) + T(f'{sha} · {r}, {nice(t)}', tx, y + 29, 13.5, DIM)
     say = 'Career: ' + '; '.join(f'{p}, {q}' for p, q, _ in car) + '. Latest commits: ' + '; '.join(f'{m}, {nice(t)}' for t, _, _, m in com)
     # two cards on the same grid as the project tiles; on phones they stack
     def fall(n, h):   # the lamp's light on one card: two states taking turns, each with a lit top edge
@@ -147,14 +155,16 @@ for th, c in THEMES.items():
         for i in (1, 2):
             stops = ''.join(f'<stop offset="{k/12:.3f}" stop-color="#f1f1ee" stop-opacity="{v}"/>' for k, v in enumerate(RIMS[f'{n}-{i}']))
             o += (f'<g class="l{i}"><image width="411" height="{h}" preserveAspectRatio="none" href="data:image/webp;base64,{b64(f"fall-{n}-{i}")}"/>'
-             + (f'<linearGradient id="{n}{i}">{stops}</linearGradient><path d="M.5 9V8A7.500 7.500 0 0 1 8 .5H403A7.500 7.500 0 0 1 410.500 8V9" fill="none" stroke="url(#{n}{i})"/>' if th == 'dark' else '') + '</g>')
-        return f'<clipPath id="c{n}"><rect width="411" height="{h}" rx="8"/></clipPath><g clip-path="url(#c{n})"' + ('' if th == 'dark' else ' opacity=".07"') + f'>{o}</g>'
-    base = '<rect width="411" height="225" rx="8" fill="#080a0d"/><rect x=".5" y=".5" width="410" height="224" rx="7.500" fill="none" stroke="#fff" stroke-opacity=".06"/>' if th == 'dark' else f'<rect width="411" height="225" rx="8" fill="{c["t1"]}" opacity=".05"/>'
-    card = lambda x, y, n, things, text: f'<g transform="translate({x} {y})">{base}<g transform="translate(24 0)">{things}</g>{fall(n, 225)}<g transform="translate(24 0)">{text}</g></g>'
-    A1, A2 = ('career', left, words), ('commits', right, says)
-    save('cards-wide', th, 846, 265, card(0, 16, *A1) + card(435, 16, *A2), say, DROP + LIVE + ALIVE)
-    save('cards-phone', th, 411, 508, card(0, 16, *A1) + card(0, 261, *A2), say, DROP + LIVE + ALIVE)
-    if th == 'dark':   # the project pictures are dark in both themes, so one lit version each
+             + f'<linearGradient id="{n}{i}">{stops}</linearGradient><path d="M.5 9V8A7.500 7.500 0 0 1 8 .5H403A7.500 7.500 0 0 1 410.500 8V9" fill="none" stroke="url(#{n}{i})"/>' + '</g>')
+        return f'<clipPath id="c{n}"><rect width="411" height="{h}" rx="8"/></clipPath><g clip-path="url(#c{n})">{o}</g>'
+    # career and commits sit straight on the page; only the projects are cards. The lamp still shades the bricks
+    shade = f'<clipPath id="bar"><rect y="70" width="{R}" height="{2*V:.2f}"/></clipPath><g clip-path="url(#bar)">{fall("career", 225)}</g>' if th == 'dark' else ''
+    col = lambda x, y, things: f'<g transform="translate({x} {y})">{things}</g>'
+    A1, A2 = left + shade + words, right + says
+    save('now-wide', th, 846, 214, col(0, 11, A1) + col(435, 11, A2), say, DROP + LIVE + ALIVE)
+    save('now-phone', th, 411, 432, col(0, 11, A1) + col(0, 229, A2), say, DROP + LIVE + ALIVE)
+    for n, w in (('wide', 846), ('phone', 411)): save('projects-' + n, th, w, 86, T('Projects', 0, 66, 14, DIM), 'Projects')
+    if th == 'dark':   # the project pictures look the same in both themes, so one lit version each
         for n, x, p, q in (('n45', 0, 'N45 Design System', 'Live Storybook, 751 icons'), ('rive', 12, 'Rive + Claude Setup', 'Describe an animation, watch it play'),
                            ('site', 0, 'Portfolio', 'The code behind ishaan-gupta.in'), ('cards', 12, 'Cypherock X0', 'Cold wallet case study')):
             save('work-' + n, 'lit', 423, 240, f'<g transform="translate({x} 0)"><image width="411" height="216" href="data:image/webp;base64,{b64("tile-" + n)}"/>{fall(n, 216)}'
