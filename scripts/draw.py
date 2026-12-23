@@ -42,7 +42,7 @@ def save(name, th, w, h, body, label, css=''):
     open(f'{ROOT}/img/{name}-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">' + (f'<style>{css}{STILL}</style>' if css else '') + body + '</svg>')
 def button(name, th, w, body, label, top=0):   # plus a smaller one for phones, where the right group drops to a second row
     save(name, th, w, 30, body, label)
-    open(f'{ROOT}/img/{name}-phone-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*.9:.1f}" height="{27+top}" viewBox="0 {-top/.9:.2f} {w} {(27+top)/.9:.2f}" role="img" aria-label="{esc(label)}">{body}</svg>')
+    open(f'{ROOT}/img/{name}-phone-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{-int(-w*.9//1)}" height="{27+top}" viewBox="0 {-top/.9:.4f} {-int(-w*.9//1)/.9:.4f} {(27+top)/.9:.4f}" role="img" aria-label="{esc(label)}">{body}</svg>')
 def brick(cols, rows, u, col):
     w, h, r = cols * u, rows * u, u * .275; o = f'<path fill="{col}" d="M0 0h{w:.2f}v{h:.2f}H0z"/><path fill="#fff" opacity=".26" d="M0 0h{w:.2f}v{u*.12:.2f}H{u*.1:.2f}V{h:.2f}H0z"/><path opacity=".18" d="M0 {h:.2f}v{-u*.17:.2f}h{w-u*.13:.2f}V0h{u*.13:.2f}v{h:.2f}z"/>'
     for i in range(cols):
