@@ -3,9 +3,9 @@ Private repos only ever contribute totals (counts per day and hour, language byt
 their names, messages and code are never written to the file.
 Needs GH_TOKEN with read-only access to contents and metadata."""
 import json, os, urllib.request, urllib.error, collections, datetime as dt
-OWNER = 'ishaaanbtw'
+OWNER = 'Ishaanbtw'
 BUILT = {'n45-storybook'}          # published build output, not hand-written code
-SKIP = {'ishaaanbtw'}              # this profile repo: daily refreshes are not work
+SKIP = {'Ishaanbtw'}              # this profile repo: daily refreshes are not work
 TZ = dt.timedelta(hours=5, minutes=30)
 tok = os.environ['GH_TOKEN']
 def get(path):
