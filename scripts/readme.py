@@ -1,5 +1,5 @@
 """Writes README.md. Run once after changing links, copy or layout."""
-import os
+import os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 S, G, MAIL = 'https://www.ishaan-gupta.in', 'https://github.com/Ishaanbtw', 'mailto:ishaangupta.888@gmail.com'
 def pic(n, alt, size=''): return f'<picture><source media="(prefers-color-scheme: light)" srcset="img/{n}-light.svg"><img src="img/{n}-dark.svg" alt="{alt}" {size} align="top"></picture>'
@@ -8,9 +8,13 @@ wide = lambda n, alt: ('<picture>' + src('(max-width: 480px) and (prefers-color-
  + f'<img src="img/{n}-wide-dark.svg" alt="{alt}" width="100%" align="top"></picture>')
 STORY = wide('cards', 'Career: 3 awards, then Onefinnet, now Product Designer at Cypherock. Next to it, my latest public commits.')
 a = lambda h, x: f'<a href="{h}">{x}</a>'
-tile = lambda n, alt, h: a(h, f'<img src="img/work-{n}.webp" alt="{alt}" width="50%" align="top">')
+tile = lambda n, alt, h: a(h, f'<img src="img/work-{n}-lit.svg" alt="{alt}" width="50%" align="top">')
 PH, LT = '(max-width: 480px)', '(prefers-color-scheme: light)'
-btn = lambda n, t, h, side='top': f'<a href="{h}" title="{t}"><picture>' + src(PH + ' and ' + LT, n + '-phone-light') + src(PH, n + '-phone-dark') + src(LT, n + '-light') + f'<img src="img/{n}-dark.svg" alt="{t}" align="{side}"></picture></a>'
+def btn(n, t, h, side='top'):   # sized as a share of the page, so buttons shrink and grow with the cards; phones get fixed sizes
+    size = lambda f: float(re.search(r'width="([\d.]+)"', open(f'{ROOT}/img/{f}-dark.svg').read())[1])
+    ph = lambda m, th: f'<source media="{m}" srcset="img/{n}-phone-{th}.svg" width="{round(size(n + "-phone"))}">'
+    return (f'<a href="{h}" title="{t}"><picture>' + ph(PH + ' and ' + LT, 'light') + ph(PH, 'dark') + src(LT, n + '-light')
+     + f'<img src="img/{n}-dark.svg" alt="{t}" width="{size(n) * 15.5 / 14 / 8.46:.2f}%" align="{side}"></picture></a>')   # 14 is the type size in the file, 15.5 the card titles
 links = '\n'.join(btn(*x) for x in [('cta-site', 'ishaan-gupta.in', S, 'left'), ('cta-call', 'Book a call', 'https://cal.com/ishaanbtw/15min', 'left'),
  ('icon-resume', 'Resume', S + '/assets/resume/ishaan-gupta-resume.pdf'), ('icon-email', 'Email', MAIL), ('icon-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/ishaangupta24')])
 open(ROOT + '/README.md', 'w').write('\n\n'.join([

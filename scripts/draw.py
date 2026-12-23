@@ -1,17 +1,18 @@
 """Draws the page as dark and light SVGs. Latest commits come from data/activity.json.
 Type is outlined because GitHub blocks web fonts inside images."""
-import math, io, json, os, random, datetime as dt
+import base64, io, json, os, random, datetime as dt
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 import uharfbuzz as hb
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-A = json.load(open(f'{ROOT}/data/activity.json'))
+A, RIMS = json.load(open(f'{ROOT}/data/activity.json')), json.load(open(f'{ROOT}/art/rims.json'))
+b64 = lambda n: base64.b64encode(open(f'{ROOT}/art/{n}.webp', 'rb').read()).decode()
 random.seed(24)
 RED, YEL, BLU, GRN = '#e0392b', '#f6c417', '#1f74e0', '#24a148'
 THEMES = {
- 'dark': dict(t1='#f1f1ef', t2='#a9a9ae', t3='#8b8b92', card='#121215', line='#2b2b30', wire='#46464d', plate='#1a1a1e', stud='#232328', solid='#f1f1ef', on='#14100c', pill='#1b1b1f', add='#12261a', addt='#5fd38a', rem='#2b1614', remt='#ff8a7d'),
+ 'dark': dict(t1='#f1f1ef', t2='#a9a8a5', t3='#8d8c89', card='#121211', line='#2b2b30', wire='#46464d', plate='#1a1a1e', stud='#232328', solid='#f1f1ef', on='#14100c', pill='#1b1b1f', add='#12261a', addt='#5fd38a', rem='#2b1614', remt='#ff8a7d'),
  'light': dict(t1='#14100c', t2='#57524a', t3='#716e63', card='#fdfcf9', line='#e0dcd3', wire='#c9c4b9', plate='#f1eee7', stud='#e6e2d8', solid='#14100c', on='#fdfcf9', pill='#f8f7f3', add='#e3f4e8', addt='#146c2e', rem='#fbe7e4', remt='#a82318')}
 SRC = {'s': 'Geist-Variable', 'i': 'Geist-Italic-Variable', 'm': 'GeistMono-Variable'}
 _f = {}
@@ -67,35 +68,42 @@ DROP = '@keyframes d{0%{opacity:0;transform:translateY(-62px);animation-timing-f
 
 
 for th, c in THEMES.items():
-    # headline: faint light falling from the top, a trace of film grain in it, and a few tiny stars. No box, no edges
+    # headline: a slim lamp under GitHub's own README line, a wide faint beam spilling from it, film grain and tiny stars
     def line(parts, x, y, size):
         o = ''
         for t, w, k in parts: p, x = path(t, x, y, size, w, k, track=-size * .02); o += f'<path fill="{c["t1"]}" d="{p}"/>'
         return o
-    glow, top, grain = ('#ecece9', .15, .06) if th == 'dark' else ('#2a2927', .07, .04)
-    def lit(w, h, reach):   # brightest along the top, gone by `reach`; the first few pixels ease in so the top has no line
-        bell = [(n / 32, (math.exp(-3.4 * (n / 32) ** 2) - math.exp(-3.4)) / (1 - math.exp(-3.4)) * (1 - (n / 32) ** 6)) for n in range(33)]
-        r = lambda i, col, o: f'<radialGradient id="{i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate({w/2} 0) scale({w*.5} {reach})">' + ''.join(f'<stop offset="{t:.4f}" stop-color="{col}" stop-opacity="{v*o:.4f}"/>' for t, v in bell) + '</radialGradient>'
-        box = f'width="{w}" height="{h}"'; n = 1 if th == 'dark' else 0
-        ease = ''.join(f'<stop offset="{i/8}" stop-color="#fff" stop-opacity="{(i/8)**2*(3-i/4):.3f}"/>' for i in range(9))
-        return ('<defs>' + r('l', glow, top) + r('f', '#fff', 1) + f'<linearGradient id="e" gradientUnits="userSpaceOnUse" x2="0" y2="54">{ease}</linearGradient><mask id="t" maskUnits="userSpaceOnUse" {box}><rect {box} fill="url(#e)"/></mask><mask id="m" maskUnits="userSpaceOnUse" {box}><rect {box} fill="url(#f)"/></mask>'
-         + f'<filter id="n" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 {n} 0 0 0 0 {n} 0 0 0 0 {n} 2.6 0 0 0 -1.1"/></filter></defs>'
-         + f'<g mask="url(#t)"><rect {box} fill="url(#l)"/><g mask="url(#m)"><rect {box} filter="url(#n)" opacity="{grain}"/></g></g>')
+    glow = '#f1f1ee' if th == 'dark' else '#2a2927'; BAR = 8
+    def lit(n, w, h):   # the painted light (scripts/light.py): steady haze, plus two sets of rays taking turns
+        img = lambda i, cl: f'<image class="{cl}" y="{BAR}" width="{w}" height="{h-BAR}" preserveAspectRatio="none" href="data:image/webp;base64,{base64.b64encode(open(f"{ROOT}/art/light-{n}-{th}-{i}.webp", "rb").read()).decode()}"/>'
+        ends = ''.join(f'<stop offset="{t}" stop-color="{glow}" stop-opacity="{v*(.9 if th == "dark" else .5):.2f}"/>' for t, v in ((0, 0), (.1, .1), (.2, .55), (.31, .3), (.44, .95), (.52, 1), (.63, .45), (.76, .75), (.9, .12), (1, 0)))
+        return (f'<defs><linearGradient id="u">{ends}</linearGradient></defs>' + img(0, 'h') + img(1, 'l1') + img(2, 'l2')
+         + f'<rect x=".5" y=".5" width="{w-1}" height="{BAR-1}" rx="2.5" fill="{c["pill"]}" stroke="{c["line"]}"/><rect class="h" x="3" y="{BAR-1}" width="{w-6}" height="1" fill="url(#u)"/>')
     def stars(w, h, count, words):   # words: the box the text needs, kept clear
         if th == 'light': return ''   # on white they only look like dust
         rnd, o, got = random.Random(7), '', []
         while len(got) < count:
-            x, y = rnd.uniform(6, w - 6), 8 + (h - 20) * rnd.random() ** 1.5   # thicker towards the top
+            x, y = rnd.uniform(8, w - 8), 20 + (h - 32) * rnd.random() ** 1.4   # thicker towards the top
             if x < words[1] and words[0] < y < words[2] or any((x - p) ** 2 + (y - q) ** 2 < 320 for p, q in got): continue
-            got.append((x, y)); big = len(got) % 7 == 0; k = 1 - y / h * .6
-            a = (.8 if big else rnd.uniform(.22, .5)) * k
-            tw = f' class="s" style="--o:{a:.2f};animation-duration:{rnd.uniform(4, 7):.1f}s;animation-delay:-{rnd.uniform(0, 7):.1f}s"' if len(got) % 3 else ''
-            o += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{.85 if big else rnd.uniform(.4, .65):.2f}" fill="{c["t1"]}" opacity="{a:.2f}"{tw}/>'
+            got.append((x, y)); i = len(got); t = f'animation-duration:{rnd.uniform(2.2, 5):.1f}s;animation-delay:-{rnd.uniform(0, 5):.1f}s'
+            if i % 6 == 0:   # a few four-point sparkles that open and close
+                r = rnd.uniform(2.6, 3.8); q = r * .16
+                o += f'<g transform="translate({x:.1f} {y:.1f})"><path class="p" style="{t}" d="M0 {-r:.1f}L{q:.2f} {-q:.2f}L{r:.1f} 0L{q:.2f} {q:.2f}L0 {r:.1f}L{-q:.2f} {q:.2f}L{-r:.1f} 0L{-q:.2f} {-q:.2f}z" fill="{c["t1"]}" opacity=".7"/></g>'
+            else:
+                a = rnd.uniform(.45, .95) * (1 - y / h * .4)
+                o += f'<circle class="s" style="--o:{a:.2f};{t}" cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.45, .85):.2f}" fill="{c["t1"]}" opacity="{a:.2f}"/>'
         return o
-    TWINKLE = '@keyframes s{0%,100%{opacity:var(--o)}50%{opacity:calc(var(--o)*.25)}}.s{animation:s 5s ease-in-out infinite}'
+    def dust(w, h, count):   # specks floating through the light
+        rnd, o = random.Random(4), ''
+        for _ in range(count if th == 'dark' else 0):
+            x, y, r = w * rnd.uniform(.2, .8), rnd.uniform(16, h * .42), rnd.uniform(.6, 1.15)
+            o += f'<circle class="m" style="--x:{rnd.uniform(-26, 26):.0f}px;--y:{rnd.uniform(14, 40):.0f}px;--o:{.3/r:.2f};animation-duration:{rnd.uniform(8, 15):.1f}s;animation-delay:-{rnd.uniform(0, 15):.1f}s" cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{glow}" opacity="0"/>'
+        return o
+    ALIVE = ('.l1{opacity:.75;animation:l 9s ease-in-out infinite}.l2{opacity:.45;animation:l 9s ease-in-out -4.5s infinite}.h{animation:h 7s ease-in-out infinite}@keyframes l{0%,100%{opacity:1}50%{opacity:.12}}@keyframes h{0%,100%{opacity:1}42%{opacity:.78}60%{opacity:.92}}'
+     + ('@keyframes s{0%,100%{opacity:var(--o)}50%{opacity:.06}}.s{animation:s 4s ease-in-out infinite}@keyframes p{0%,55%,100%{transform:scale(.25);opacity:.25}78%{transform:scale(1);opacity:1}}.p{animation:p 4s ease-in-out infinite}@keyframes m{0%{transform:none;opacity:0}25%,70%{opacity:var(--o)}100%{transform:translate(var(--x),var(--y));opacity:0}}.m{animation:m 11s linear infinite}' if th == 'dark' else ''))
     end, said = [('engineers', 500, 'i'), ('.', 450, 's')], 'I’m Ishaan, a product designer who engineers.'
-    save('banner-wide', th, 846, 184, lit(846, 184, 150) + stars(846, 184, 52, (76, 748, 134)) + line([('I’m Ishaan, a product designer who ', 450, 's')] + end, 0, 116, 36), said, TWINKLE if th == 'dark' else '')
-    save('banner-phone', th, 411, 196, lit(411, 196, 156) + stars(411, 196, 30, (58, 400, 154)) + line([('I’m Ishaan, a product', 450, 's')], 0, 94, 34) + line([('designer who ', 450, 's')] + end, 0, 136, 34), said, TWINKLE if th == 'dark' else '')
+    save('banner-wide', th, 846, 192, lit('wide', 846, 192) + dust(846, 192, 16) + stars(846, 192, 56, (84, 748, 142)) + line([('I’m Ishaan, a product designer who ', 450, 's')] + end, 0, 124, 36), said, ALIVE)
+    save('banner-phone', th, 411, 206, lit('phone', 411, 206) + dust(411, 206, 10) + stars(411, 206, 32, (68, 400, 164)) + line([('I’m Ishaan, a product', 450, 's')], 0, 104, 34) + line([('designer who ', 450, 's')] + end, 0, 146, 34), said, ALIVE)
     for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill')]:
         px = 14 if kind else 9; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
         f = c['on'] if kind == 'solid' else c['t1'] if kind else c['t2']
@@ -112,29 +120,43 @@ for th, c in THEMES.items():
     drop = lambda x, y, i, b: f'<g transform="translate({x:.2f} {y})"><g class="b" style="animation-delay:{.15+i*.16:.2f}s">{b}</g></g>'
     # career: a brick timeline to scale. One stud is two months, from Jan 2022. The last brick grows with time
     now = dt.date.today(); DONE = -(-((now.year - 2022) * 12 + now.month) // 2); N2 = DONE + 3; V = R / N2
-    left = T('Career', 0, 40, 14, DIM) + f'<rect y="70" width="{R}" height="{2*V:.2f}" fill="{DIM}" opacity=".13"/>'
+    words = T('Career', 0, 40, 14, DIM); left = f'<rect y="70" width="{R}" height="{2*V:.2f}" fill="{DIM}" opacity=".13"/>'
     left += ''.join(f'<circle cx="{(i+.5)*V:.1f}" cy="{70+(j+.5)*V:.1f}" r="{V*.26:.1f}" fill="{DIM}" opacity=".2"/>' for i in range(N2) for j in (0, 1))
     #        start, studs: awards in 2022, 2022, 2023; Onefinnet Jan 2024 to Nov 2025; Cypherock Dec 2025 to now
     for i, (x, n, col) in enumerate([(1, 2, YEL), (4, 2, YEL), (8, 2, YEL), (12, 11, RED), (23, DONE - 23, BLU)]):
         if col == BLU: left += f'<g transform="translate({(DONE-2)*V:.2f} 70)"><g class="a"><g class="g" style="--d:{2*V:.2f}px">{brick(2, 2, V, col)}</g></g></g>'   # slides out from behind: still growing
         left += drop(x * V, 70, i, brick(n, 2, V, col) + (f'<rect class="k" x="{(n-2)*V:.2f}" width="{2*V:.2f}" height="{2*V:.2f}" fill="#bcd8ff" opacity="0"/>' if col == BLU else ''))
-    left += ''.join(T(str(y), (y - 2022) * 6 * V, 114, 12.5, DIM) for y in range(2022, now.year + 2) if (y - 2022) * 6 * V < R - 29)
+    words += ''.join(T(str(y), (y - 2022) * 6 * V, 114, 12.5, DIM) for y in range(2022, now.year + 2) if (y - 2022) * 6 * V < R - 29)
     car = [('3 awards', '2022 – 23', 0), ('Onefinnet', 'UI/UX Designer', 12), ('Cypherock', 'Product Designer', 23)]
-    for p, q, x in car: left += T(p, x * V, 177, 15.5, c['t1'], 450) + T(q, x * V, 197, 13.5, DIM)
+    for p, q, x in car: words += T(p, x * V, 177, 15.5, c['t1'], 450) + T(q, x * V, 197, 13.5, DIM)
     hx = 23 * V + width('Cypherock', 15.5, 450) + 13   # a pulsing dot: here now
-    left += f'<circle class="r" cx="{hx:.1f}" cy="172" r="4" fill="{BLU}" opacity="0" style="transform-origin:{hx:.1f}px 172px"/><circle cx="{hx:.1f}" cy="172" r="4" fill="{BLU}"/>'
+    words += f'<circle class="r" cx="{hx:.1f}" cy="172" r="4" fill="{BLU}" opacity="0" style="transform-origin:{hx:.1f}px 172px"/><circle cx="{hx:.1f}" cy="172" r="4" fill="{BLU}"/>'
     LIVE = f'@keyframes a{{from{{opacity:0}}to{{opacity:1}}}}@keyframes g{{0%,14%{{transform:none}}52%,62%{{transform:translateX(var(--d))}}100%{{transform:none}}}}@keyframes k{{0%,100%{{opacity:0}}50%{{opacity:.5}}}}@keyframes r{{0%{{transform:none;opacity:.55}}70%,100%{{transform:scale(2.8);opacity:0}}}}.a{{animation:a .01s 1.5s both}}.g{{animation:g 6s cubic-bezier(.45,0,.55,1) 1.6s infinite}}.k{{animation:k 2s ease-in-out 1.6s infinite}}.r{{animation:r 2s ease-out 1.6s infinite}}'
     # latest commits: a 1 by 1 brick each, coloured by project, moving like Cypherock's, one after another
     com, HUE = A['log'][:3], {'Portfolio': BLU, 'Rive-Claude-Setup': RED, 'n45-storybook': YEL}
-    right = T('Latest commits', 0, 40, 14, DIM)
+    says, right = T('Latest commits', 0, 40, 14, DIM), ''
     for i, (t, r, _, m) in enumerate(com):
         y = 70 + i * 49
         b, w = brick(1, 1, 16, HUE.get(r, GRN)), 1.6 + i * .35
         right += f'<g transform="translate(0 {y+6})"><g class="a"><g class="g" style="--d:16px;animation-delay:{w:.2f}s">{b}</g></g></g>'
-        right += drop(0, y + 6, i + 3, b + f'<rect class="k" width="16" height="16" fill="#fff" opacity="0" style="animation-delay:{w:.2f}s"/>') + T(fit(m, 15.5, R - 42, 450), 42, y + 9, 15.5, c['t1'], 450) + T(f'{r}, {nice(t)}', 42, y + 29, 13.5, DIM)
+        right += drop(0, y + 6, i + 3, b + f'<rect class="k" width="16" height="16" fill="#fff" opacity="0" style="animation-delay:{w:.2f}s"/>'); says += T(fit(m, 15.5, R - 42, 450), 42, y + 9, 15.5, c['t1'], 450) + T(f'{r}, {nice(t)}', 42, y + 29, 13.5, DIM)
     say = 'Career: ' + '; '.join(f'{p}, {q}' for p, q, _ in car) + '. Latest commits: ' + '; '.join(f'{m}, {nice(t)}' for t, _, _, m in com)
     # two cards on the same grid as the project tiles; on phones they stack
-    card = lambda x, y, inside: f'<g transform="translate({x} {y})"><rect width="411" height="225" rx="8" fill="{c["t1"]}" opacity=".05"/><g transform="translate(24 0)">{inside}</g></g>'
-    save('cards-wide', th, 846, 265, card(0, 16, left) + card(435, 16, right), say, DROP + LIVE)
-    save('cards-phone', th, 411, 508, card(0, 16, left) + card(0, 261, right), say, DROP + LIVE)
+    def fall(n, h):   # the lamp's light on one card: two states taking turns, each with a lit top edge
+        o = ''
+        for i in (1, 2):
+            stops = ''.join(f'<stop offset="{k/12:.3f}" stop-color="#f1f1ee" stop-opacity="{v}"/>' for k, v in enumerate(RIMS[f'{n}-{i}']))
+            o += (f'<g class="l{i}"><image width="411" height="{h}" preserveAspectRatio="none" href="data:image/webp;base64,{b64(f"fall-{n}-{i}")}"/>'
+             + (f'<linearGradient id="{n}{i}">{stops}</linearGradient><path d="M.5 9V8A7.500 7.500 0 0 1 8 .5H403A7.500 7.500 0 0 1 410.500 8V9" fill="none" stroke="url(#{n}{i})"/>' if th == 'dark' else '') + '</g>')
+        return f'<clipPath id="c{n}"><rect width="411" height="{h}" rx="8"/></clipPath><g clip-path="url(#c{n})"' + ('' if th == 'dark' else ' opacity=".07"') + f'>{o}</g>'
+    base = '<rect width="411" height="225" rx="8" fill="#080a0d"/><rect x=".5" y=".5" width="410" height="224" rx="7.500" fill="none" stroke="#fff" stroke-opacity=".06"/>' if th == 'dark' else f'<rect width="411" height="225" rx="8" fill="{c["t1"]}" opacity=".05"/>'
+    card = lambda x, y, n, things, text: f'<g transform="translate({x} {y})">{base}<g transform="translate(24 0)">{things}</g>{fall(n, 225)}<g transform="translate(24 0)">{text}</g></g>'
+    A1, A2 = ('career', left, words), ('commits', right, says)
+    save('cards-wide', th, 846, 265, card(0, 16, *A1) + card(435, 16, *A2), say, DROP + LIVE + ALIVE)
+    save('cards-phone', th, 411, 508, card(0, 16, *A1) + card(0, 261, *A2), say, DROP + LIVE + ALIVE)
+    if th == 'dark':   # the project pictures are dark in both themes, so one lit version each
+        for n, x, p, q in (('n45', 0, 'N45 Design System', 'Live Storybook, 751 icons'), ('rive', 12, 'Rive + Claude Setup', 'Describe an animation, watch it play'),
+                           ('site', 0, 'Portfolio', 'The code behind ishaan-gupta.in'), ('cards', 12, 'Cypherock X0', 'Cold wallet case study')):
+            save('work-' + n, 'lit', 423, 240, f'<g transform="translate({x} 0)"><image width="411" height="216" href="data:image/webp;base64,{b64("tile-" + n)}"/>{fall(n, 216)}'
+             + T(p, 24, 172, 15.5, '#f1f1ef', 450) + T(q, 24, 192, 13.5, '#a9a8a5') + '</g>', f'{p}: {q}', ALIVE)
     save('bricks', th, W, H + 22, f'<g transform="translate(0 16)">{pile}</g>', 'A row of toy bricks', DROP)
