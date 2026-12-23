@@ -1,6 +1,6 @@
 """Draws the page as dark and light SVGs. Latest commits come from data/activity.json.
 Type is outlined because GitHub blocks web fonts inside images."""
-import io, json, os, random, datetime as dt
+import math, io, json, os, random, datetime as dt
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -63,13 +63,39 @@ for keep in (1, .6, .34):
 H = 58; pile = ''
 for l, row in enumerate(rows):
     for x, n, q in row: pile += f'<g transform="translate({x*U:.2f} {H-(l+1)*U:.2f})"><g class="b" style="animation-delay:{.2+l*.3+random.random()*.4:.2f}s">{brick(n, 1, U, q)}</g></g>'
-DROP = '@keyframes d{0%{transform:translateY(-62px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}66%{transform:none;animation-timing-function:ease-out}80%{transform:translateY(-3px);animation-timing-function:ease-in}94%,100%{transform:none}}.b{animation:d .5s both}'
+DROP = '@keyframes d{0%{opacity:0;transform:translateY(-62px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}40%{opacity:1}66%{transform:none;animation-timing-function:ease-out}80%{transform:translateY(-3px);animation-timing-function:ease-in}94%,100%{transform:none}}.b{animation:d .5s both}'
 
 
 for th, c in THEMES.items():
-    d, x = path('I’m Ishaan, a product designer who ', 0, 28, 30, 450, track=-.6)
-    d2, x2 = path('engineers', x, 28, 30, 500, 'i', -.6); d3, x3 = path('.', x2 + .6, 28, 30, 450)
-    save('hero', th, round(x3 + 2), 60, f'<path fill="{c["t1"]}" d="{d}{d2}{d3}"/>', 'I’m Ishaan, a product designer who engineers.')
+    # headline: faint light falling from the top, a trace of film grain in it, and a few tiny stars. No box, no edges
+    def line(parts, x, y, size):
+        o = ''
+        for t, w, k in parts: p, x = path(t, x, y, size, w, k, track=-size * .02); o += f'<path fill="{c["t1"]}" d="{p}"/>'
+        return o
+    glow, top, grain = ('#ecece9', .15, .06) if th == 'dark' else ('#2a2927', .07, .04)
+    def lit(w, h, reach):   # brightest along the top, gone by `reach`; the first few pixels ease in so the top has no line
+        bell = [(n / 32, (math.exp(-3.4 * (n / 32) ** 2) - math.exp(-3.4)) / (1 - math.exp(-3.4)) * (1 - (n / 32) ** 6)) for n in range(33)]
+        r = lambda i, col, o: f'<radialGradient id="{i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate({w/2} 0) scale({w*.5} {reach})">' + ''.join(f'<stop offset="{t:.4f}" stop-color="{col}" stop-opacity="{v*o:.4f}"/>' for t, v in bell) + '</radialGradient>'
+        box = f'width="{w}" height="{h}"'; n = 1 if th == 'dark' else 0
+        ease = ''.join(f'<stop offset="{i/8}" stop-color="#fff" stop-opacity="{(i/8)**2*(3-i/4):.3f}"/>' for i in range(9))
+        return ('<defs>' + r('l', glow, top) + r('f', '#fff', 1) + f'<linearGradient id="e" gradientUnits="userSpaceOnUse" x2="0" y2="54">{ease}</linearGradient><mask id="t" maskUnits="userSpaceOnUse" {box}><rect {box} fill="url(#e)"/></mask><mask id="m" maskUnits="userSpaceOnUse" {box}><rect {box} fill="url(#f)"/></mask>'
+         + f'<filter id="n" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 {n} 0 0 0 0 {n} 0 0 0 0 {n} 2.6 0 0 0 -1.1"/></filter></defs>'
+         + f'<g mask="url(#t)"><rect {box} fill="url(#l)"/><g mask="url(#m)"><rect {box} filter="url(#n)" opacity="{grain}"/></g></g>')
+    def stars(w, h, count, words):   # words: the box the text needs, kept clear
+        if th == 'light': return ''   # on white they only look like dust
+        rnd, o, got = random.Random(7), '', []
+        while len(got) < count:
+            x, y = rnd.uniform(6, w - 6), 8 + (h - 20) * rnd.random() ** 1.5   # thicker towards the top
+            if x < words[1] and words[0] < y < words[2] or any((x - p) ** 2 + (y - q) ** 2 < 320 for p, q in got): continue
+            got.append((x, y)); big = len(got) % 7 == 0; k = 1 - y / h * .6
+            a = (.8 if big else rnd.uniform(.22, .5)) * k
+            tw = f' class="s" style="--o:{a:.2f};animation-duration:{rnd.uniform(4, 7):.1f}s;animation-delay:-{rnd.uniform(0, 7):.1f}s"' if len(got) % 3 else ''
+            o += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{.85 if big else rnd.uniform(.4, .65):.2f}" fill="{c["t1"]}" opacity="{a:.2f}"{tw}/>'
+        return o
+    TWINKLE = '@keyframes s{0%,100%{opacity:var(--o)}50%{opacity:calc(var(--o)*.25)}}.s{animation:s 5s ease-in-out infinite}'
+    end, said = [('engineers', 500, 'i'), ('.', 450, 's')], 'I’m Ishaan, a product designer who engineers.'
+    save('banner-wide', th, 846, 184, lit(846, 184, 150) + stars(846, 184, 52, (76, 748, 134)) + line([('I’m Ishaan, a product designer who ', 450, 's')] + end, 0, 116, 36), said, TWINKLE if th == 'dark' else '')
+    save('banner-phone', th, 411, 196, lit(411, 196, 156) + stars(411, 196, 30, (58, 400, 154)) + line([('I’m Ishaan, a product', 450, 's')], 0, 94, 34) + line([('designer who ', 450, 's')] + end, 0, 136, 34), said, TWINKLE if th == 'dark' else '')
     for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill')]:
         px = 14 if kind else 9; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
         f = c['on'] if kind == 'solid' else c['t1'] if kind else c['t2']
@@ -109,6 +135,6 @@ for th, c in THEMES.items():
     say = 'Career: ' + '; '.join(f'{p}, {q}' for p, q, _ in car) + '. Latest commits: ' + '; '.join(f'{m}, {nice(t)}' for t, _, _, m in com)
     # two cards on the same grid as the project tiles; on phones they stack
     card = lambda x, y, inside: f'<g transform="translate({x} {y})"><rect width="411" height="225" rx="8" fill="{c["t1"]}" opacity=".05"/><g transform="translate(24 0)">{inside}</g></g>'
-    save('cards-wide', th, 846, 273, card(0, 24, left) + card(435, 24, right), say, DROP + LIVE)
-    save('cards-phone', th, 411, 516, card(0, 24, left) + card(0, 269, right), say, DROP + LIVE)
+    save('cards-wide', th, 846, 265, card(0, 16, left) + card(435, 16, right), say, DROP + LIVE)
+    save('cards-phone', th, 411, 508, card(0, 16, left) + card(0, 261, right), say, DROP + LIVE)
     save('bricks', th, W, H + 22, f'<g transform="translate(0 16)">{pile}</g>', 'A row of toy bricks', DROP)
