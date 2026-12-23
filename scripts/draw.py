@@ -39,6 +39,9 @@ esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot
 STILL = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 def save(name, th, w, h, body, label, css=''):
     open(f'{ROOT}/img/{name}-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">' + (f'<style>{css}{STILL}</style>' if css else '') + body + '</svg>')
+def button(name, th, w, body, label, top=0):   # plus a smaller one for phones, where the right group drops to a second row
+    save(name, th, w, 30, body, label)
+    open(f'{ROOT}/img/{name}-phone-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w*.9:.1f}" height="{27+top}" viewBox="0 {-top/.9:.2f} {w} {(27+top)/.9:.2f}" role="img" aria-label="{esc(label)}">{body}</svg>')
 def brick(cols, rows, u, col):
     w, h, r = cols * u, rows * u, u * .275; o = f'<path fill="{col}" d="M0 0h{w:.2f}v{h:.2f}H0z"/><path fill="#fff" opacity=".26" d="M0 0h{w:.2f}v{u*.12:.2f}H{u*.1:.2f}V{h:.2f}H0z"/><path opacity=".18" d="M0 {h:.2f}v{-u*.17:.2f}h{w-u*.13:.2f}V0h{u*.13:.2f}v{h:.2f}z"/>'
     for i in range(cols):
@@ -62,24 +65,50 @@ for l, row in enumerate(rows):
     for x, n, q in row: pile += f'<g transform="translate({x*U:.2f} {H-(l+1)*U:.2f})"><g class="b" style="animation-delay:{.2+l*.3+random.random()*.4:.2f}s">{brick(n, 1, U, q)}</g></g>'
 DROP = '@keyframes d{0%{transform:translateY(-62px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}66%{transform:none;animation-timing-function:ease-out}80%{transform:translateY(-3px);animation-timing-function:ease-in}94%,100%{transform:none}}.b{animation:d .5s both}'
 
+
 for th, c in THEMES.items():
     d, x = path('I’m Ishaan, a product designer who ', 0, 28, 30, 450, track=-.6)
     d2, x2 = path('engineers', x, 28, 30, 500, 'i', -.6); d3, x3 = path('.', x2 + .6, 28, 30, 450)
     save('hero', th, round(x3 + 2), 60, f'<path fill="{c["t1"]}" d="{d}{d2}{d3}"/>', 'I’m Ishaan, a product designer who engineers.')
-    for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill'), ('resume', 'Resume', ''), ('email', 'Email', ''), ('linkedin', 'LinkedIn', '')]:
+    for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill')]:
         px = 14 if kind else 9; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
         f = c['on'] if kind == 'solid' else c['t1'] if kind else c['t2']
         r = f'<rect x=".5" y=".5" width="{w-1}" height="29" rx="14.5" fill="{c[kind]}" stroke="{c["line"] if kind == "pill" else c["solid"]}"/>' if kind else ''
         if n == 'site': r += f'<path d="M{e+8:.1f} 18.500l6.500-6.500m-5.200 0h5.200v5.200" fill="none" stroke="{f}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        save(f'link-{n}', th, w + (8 if kind else 6), 30, r + f'<path fill="{f}" d="{d}"/>', s)
-    def lines(title, items, w, room):
-        b = T(title, 0, 23, 14, c['t3'])
-        for i, (p, q) in enumerate(items):
-            y = 57 + i * 32; p = fit(p, 15, room - width(q, 14) - 10, 450)
-            b += T(p, 0, y, 15, c['t1'], 450) + T(q, width(p, 15, 450) + 10, y, 14, c['t3'])
-        return w, 169, b
-    car = [('Cypherock', 'Product Designer, now'), ('Onefinnet', 'UI/UX Designer, 2024 – 25'), ('3 design awards', 'CII, IIT Bombay, Doon University')]
-    w, h, b = lines('Career', car, 423, 405); save('career', th, w, h, b, 'Career: ' + '; '.join(f'{p}, {q}' for p, q in car))
-    com = [(m, nice(t)) for t, _, _, m in A['log'][:3]]
-    w, h, b = lines('Latest commits', com, 423, 415); save('commits', th, w, h, b, 'Latest commits: ' + '; '.join(f'{p}, {q}' for p, q in com))
+        button(f'cta-{n}', th, w, r + f'<path fill="{f}" d="{d}"/>', s)
+    for n, label, g in [
+        ('resume', 'Resume', '<path d="M11.5 8.5h5l3 3v9.5h-8zM16.5 8.5v3h3M13.5 15h4M13.5 18h4"/>'),
+        ('email', 'Email', '<rect x="8.5" y="10" width="14" height="10.5" rx="2"/><path d="M9 11.5l6.5 4.8 6.5-4.8"/>'),
+        ('linkedin', 'LinkedIn', f'<path d="M11 14v6.5M14.8 20.5V14M14.8 17c0-1.9 1.1-3 2.700-3s2.5 1.1 2.5 3v3.5"/><circle cx="11" cy="10.6" r="1.1" fill="{c["t1"]}" stroke="none"/>')]:
+        d, e = path(label, 28, 20, 14, 500); w = round(e + 14, 1) if n == 'resume' else 31   # only the resume needs its name
+        button(f'icon-{n}', th, w + (0 if n == 'linkedin' else 5), f'<rect x=".5" y=".5" width="{w-1}" height="29" rx="14.5" fill="{c["pill"]}" stroke="{c["line"]}"/><g fill="none" stroke="{c["t1"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{g}</g>' + (f'<path fill="{c["t1"]}" d="{d}"/>' if n == 'resume' else ''), label, 14)
+    DIM, R = c['t3'], 367   # R: the width of each half of the panel
+    drop = lambda x, y, i, b: f'<g transform="translate({x:.2f} {y})"><g class="b" style="animation-delay:{.15+i*.16:.2f}s">{b}</g></g>'
+    # career: a brick timeline to scale. One stud is two months, from Jan 2022. The last brick grows with time
+    now = dt.date.today(); DONE = -(-((now.year - 2022) * 12 + now.month) // 2); N2 = DONE + 3; V = R / N2
+    left = T('Career', 0, 40, 14, DIM) + f'<rect y="70" width="{R}" height="{2*V:.2f}" fill="{DIM}" opacity=".13"/>'
+    left += ''.join(f'<circle cx="{(i+.5)*V:.1f}" cy="{70+(j+.5)*V:.1f}" r="{V*.26:.1f}" fill="{DIM}" opacity=".2"/>' for i in range(N2) for j in (0, 1))
+    #        start, studs: awards in 2022, 2022, 2023; Onefinnet Jan 2024 to Nov 2025; Cypherock Dec 2025 to now
+    for i, (x, n, col) in enumerate([(1, 2, YEL), (4, 2, YEL), (8, 2, YEL), (12, 11, RED), (23, DONE - 23, BLU)]):
+        if col == BLU: left += f'<g transform="translate({(DONE-2)*V:.2f} 70)"><g class="a"><g class="g" style="--d:{2*V:.2f}px">{brick(2, 2, V, col)}</g></g></g>'   # slides out from behind: still growing
+        left += drop(x * V, 70, i, brick(n, 2, V, col) + (f'<rect class="k" x="{(n-2)*V:.2f}" width="{2*V:.2f}" height="{2*V:.2f}" fill="#bcd8ff" opacity="0"/>' if col == BLU else ''))
+    left += ''.join(T(str(y), (y - 2022) * 6 * V, 114, 12.5, DIM) for y in range(2022, now.year + 2) if (y - 2022) * 6 * V < R - 29)
+    car = [('3 awards', '2022 – 23', 0), ('Onefinnet', 'UI/UX Designer', 12), ('Cypherock', 'Product Designer', 23)]
+    for p, q, x in car: left += T(p, x * V, 177, 15.5, c['t1'], 450) + T(q, x * V, 197, 13.5, DIM)
+    hx = 23 * V + width('Cypherock', 15.5, 450) + 13   # a pulsing dot: here now
+    left += f'<circle class="r" cx="{hx:.1f}" cy="172" r="4" fill="{BLU}" opacity="0" style="transform-origin:{hx:.1f}px 172px"/><circle cx="{hx:.1f}" cy="172" r="4" fill="{BLU}"/>'
+    LIVE = f'@keyframes a{{from{{opacity:0}}to{{opacity:1}}}}@keyframes g{{0%,14%{{transform:none}}52%,62%{{transform:translateX(var(--d))}}100%{{transform:none}}}}@keyframes k{{0%,100%{{opacity:0}}50%{{opacity:.5}}}}@keyframes r{{0%{{transform:none;opacity:.55}}70%,100%{{transform:scale(2.8);opacity:0}}}}.a{{animation:a .01s 1.5s both}}.g{{animation:g 6s cubic-bezier(.45,0,.55,1) 1.6s infinite}}.k{{animation:k 2s ease-in-out 1.6s infinite}}.r{{animation:r 2s ease-out 1.6s infinite}}'
+    # latest commits: a 1 by 1 brick each, coloured by project, moving like Cypherock's, one after another
+    com, HUE = A['log'][:3], {'Portfolio': BLU, 'Rive-Claude-Setup': RED, 'n45-storybook': YEL}
+    right = T('Latest commits', 0, 40, 14, DIM)
+    for i, (t, r, _, m) in enumerate(com):
+        y = 70 + i * 49
+        b, w = brick(1, 1, 16, HUE.get(r, GRN)), 1.6 + i * .35
+        right += f'<g transform="translate(0 {y+6})"><g class="a"><g class="g" style="--d:16px;animation-delay:{w:.2f}s">{b}</g></g></g>'
+        right += drop(0, y + 6, i + 3, b + f'<rect class="k" width="16" height="16" fill="#fff" opacity="0" style="animation-delay:{w:.2f}s"/>') + T(fit(m, 15.5, R - 42, 450), 42, y + 9, 15.5, c['t1'], 450) + T(f'{r}, {nice(t)}', 42, y + 29, 13.5, DIM)
+    say = 'Career: ' + '; '.join(f'{p}, {q}' for p, q, _ in car) + '. Latest commits: ' + '; '.join(f'{m}, {nice(t)}' for t, _, _, m in com)
+    panel = lambda w, h, x: f'<g transform="translate(0 24)"><rect width="{w}" height="{h}" rx="8" fill="{c["t1"]}" opacity=".05"/>{x}</g>'
+    cut = lambda p: f'<path d="{p}" stroke="{c["t1"]}" stroke-opacity=".1"/>'
+    save('panel-wide', th, 846, 273, panel(846, 225, f'<g transform="translate(28 0)">{left}</g>' + cut('M423.5 28V197') + f'<g transform="translate(451 0)">{right}</g>'), say, DROP + LIVE)
+    save('panel-phone', th, 423, 490, panel(423, 446, f'<g transform="translate(28 0)">{left}</g>' + cut('M28 221.5H395') + f'<g transform="translate(28 221)">{right}</g>'), say, DROP + LIVE)
     save('bricks', th, W, H + 22, f'<g transform="translate(0 16)">{pile}</g>', 'A row of toy bricks', DROP)

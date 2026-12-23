@@ -3,12 +3,18 @@ import os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 S, G, MAIL = 'https://www.ishaan-gupta.in', 'https://github.com/Ishaanbtw', 'mailto:ishaangupta.888@gmail.com'
 def pic(n, alt, size=''): return f'<picture><source media="(prefers-color-scheme: light)" srcset="img/{n}-light.svg"><img src="img/{n}-dark.svg" alt="{alt}" {size} align="top"></picture>'
+src = lambda m, f: f'<source media="{m}" srcset="img/{f}.svg">'
+STORY = ('<picture>' + src('(max-width: 480px) and (prefers-color-scheme: light)', 'panel-phone-light') + src('(max-width: 480px)', 'panel-phone-dark') + src('(prefers-color-scheme: light)', 'panel-wide-light')
+ + '<img src="img/panel-wide-dark.svg" alt="Career: 3 awards, then Onefinnet, now Product Designer at Cypherock. Next to it, my latest public commits." width="100%" align="top"></picture>')
 a = lambda h, x: f'<a href="{h}">{x}</a>'
 tile = lambda n, alt, h: a(h, f'<img src="img/work-{n}.webp" alt="{alt}" width="50%" align="top">')
-links = '\n'.join(a(h, pic('link-' + n, t, 'height="30"')) for n, t, h in [('site', 'ishaan-gupta.in', S), ('call', 'Book a call', 'https://cal.com/ishaanbtw/15min'), ('resume', 'Resume', S + '/assets/resume/ishaan-gupta-resume.pdf'), ('email', 'Email', MAIL), ('linkedin', 'LinkedIn', 'https://www.linkedin.com/in/ishaangupta24')])
+PH, LT = '(max-width: 480px)', '(prefers-color-scheme: light)'
+btn = lambda n, t, h, side='top': f'<a href="{h}" title="{t}"><picture>' + src(PH + ' and ' + LT, n + '-phone-light') + src(PH, n + '-phone-dark') + src(LT, n + '-light') + f'<img src="img/{n}-dark.svg" alt="{t}" align="{side}"></picture></a>'
+links = '\n'.join(btn(*x) for x in [('cta-site', 'ishaan-gupta.in', S, 'left'), ('cta-call', 'Book a call', 'https://cal.com/ishaanbtw/15min', 'left'),
+ ('icon-resume', 'Resume', S + '/assets/resume/ishaan-gupta-resume.pdf'), ('icon-email', 'Email', MAIL), ('icon-linkedin', 'LinkedIn', 'https://www.linkedin.com/in/ishaangupta24')])
 open(ROOT + '/README.md', 'w').write('\n\n'.join([
- '<p>' + a(S, pic('hero', 'I’m Ishaan, a product designer who engineers.')) + '<br>\n' + links + '</p>',
- '<p>' + a(S + '/about', pic('career', 'Career. Cypherock, Product Designer, now. Onefinnet, UI/UX Designer, 2024 to 25. 3 design awards: CII, IIT Bombay, Doon University')) + a(G + '?tab=repositories', pic('commits', 'My latest public commits'))
+ '<p>' + a(S, pic('hero', 'I’m Ishaan, a product designer who engineers.')) + '</p>', '<p align="right">' + links + '</p>',
+ '<p>' + a(S + '/about', STORY)
  + tile('n45', 'N45 Design System: live Storybook, 751 icons', 'https://ishaanbtw.github.io/n45-storybook/') + tile('rive', 'Rive + Claude Setup: describe an animation, watch it play', G + '/Rive-Claude-Setup')
- + tile('site', 'Portfolio: the code behind ishaan-gupta.in', G + '/Portfolio') + tile('x0', 'Cypherock X0: case study, a cold wallet app', S + '/cypherock-x0')
+ + tile('site', 'Portfolio: the code behind ishaan-gupta.in', G + '/Portfolio') + tile('cards', 'Cypherock X0: cold wallet case study', S + '/cypherock-x0')
  + a(S + '/play', pic('bricks', 'A row of toy bricks', 'width="100%"')) + '</p>']) + '\n')
