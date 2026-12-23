@@ -21,5 +21,5 @@ jobs:
           python scripts/draw.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets data
+          git add img data
           git diff --cached --quiet || (git commit -qm 'Refresh latest commits' && git push)

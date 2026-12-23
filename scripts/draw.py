@@ -38,7 +38,7 @@ def fit(s, size, room, w=400, k='s'):
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
 STILL = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 def save(name, th, w, h, body, label, css=''):
-    open(f'{ROOT}/assets/{name}-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">' + (f'<style>{css}{STILL}</style>' if css else '') + body + '</svg>')
+    open(f'{ROOT}/img/{name}-{th}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">' + (f'<style>{css}{STILL}</style>' if css else '') + body + '</svg>')
 def brick(cols, rows, u, col):
     w, h, r = cols * u, rows * u, u * .275; o = f'<path fill="{col}" d="M0 0h{w:.2f}v{h:.2f}H0z"/><path fill="#fff" opacity=".26" d="M0 0h{w:.2f}v{u*.12:.2f}H{u*.1:.2f}V{h:.2f}H0z"/><path opacity=".18" d="M0 {h:.2f}v{-u*.17:.2f}h{w-u*.13:.2f}V0h{u*.13:.2f}v{h:.2f}z"/>'
     for i in range(cols):
@@ -65,21 +65,21 @@ DROP = '@keyframes d{0%{transform:translateY(-62px);animation-timing-function:cu
 for th, c in THEMES.items():
     d, x = path('I’m Ishaan, a product designer who ', 0, 28, 30, 450, track=-.6)
     d2, x2 = path('engineers', x, 28, 30, 500, 'i', -.6); d3, x3 = path('.', x2 + .6, 28, 30, 450)
-    save('hero', th, round(x3 + 2), 48, f'<path fill="{c["t1"]}" d="{d}{d2}{d3}"/>', 'I’m Ishaan, a product designer who engineers.')
+    save('hero', th, round(x3 + 2), 60, f'<path fill="{c["t1"]}" d="{d}{d2}{d3}"/>', 'I’m Ishaan, a product designer who engineers.')
     for n, s, kind in [('site', 'ishaan-gupta.in', 'solid'), ('call', 'Book a call', 'pill'), ('resume', 'Resume', ''), ('email', 'Email', ''), ('linkedin', 'LinkedIn', '')]:
-        px = 13 if kind else 8; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
+        px = 14 if kind else 9; d, e = path(s, px, 20, 14, 500 if kind else 400); w = round(e + px + (16 if n == 'site' else 0), 1)
         f = c['on'] if kind == 'solid' else c['t1'] if kind else c['t2']
         r = f'<rect x=".5" y=".5" width="{w-1}" height="29" rx="14.5" fill="{c[kind]}" stroke="{c["line"] if kind == "pill" else c["solid"]}"/>' if kind else ''
         if n == 'site': r += f'<path d="M{e+8:.1f} 18.500l6.500-6.500m-5.200 0h5.200v5.200" fill="none" stroke="{f}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        save(f'link-{n}', th, w, 30, r + f'<path fill="{f}" d="{d}"/>', s)
+        save(f'link-{n}', th, w + (8 if kind else 6), 30, r + f'<path fill="{f}" d="{d}"/>', s)
     def lines(title, items, w, room):
-        b = T(title, 0, 15, 14, c['t3'])
+        b = T(title, 0, 23, 14, c['t3'])
         for i, (p, q) in enumerate(items):
-            y = 39 + i * 23; p = fit(p, 15, room - width(q, 14) - 10, 450)
+            y = 57 + i * 32; p = fit(p, 15, room - width(q, 14) - 10, 450)
             b += T(p, 0, y, 15, c['t1'], 450) + T(q, width(p, 15, 450) + 10, y, 14, c['t3'])
-        return w, 106, b
+        return w, 169, b
     car = [('Cypherock', 'Product Designer, now'), ('Onefinnet', 'UI/UX Designer, 2024 – 25'), ('3 design awards', 'CII, IIT Bombay, Doon University')]
     w, h, b = lines('Career', car, 423, 405); save('career', th, w, h, b, 'Career: ' + '; '.join(f'{p}, {q}' for p, q in car))
     com = [(m, nice(t)) for t, _, _, m in A['log'][:3]]
-    w, h, b = lines('Latest commits', com, 423, 415); save('log', th, w, h, b, 'Latest commits: ' + '; '.join(f'{p}, {q}' for p, q in com))
-    save('bricks', th, W, H, pile, 'A row of toy bricks', DROP)
+    w, h, b = lines('Latest commits', com, 423, 415); save('commits', th, w, h, b, 'Latest commits: ' + '; '.join(f'{p}, {q}' for p, q in com))
+    save('bricks', th, W, H + 22, f'<g transform="translate(0 16)">{pile}</g>', 'A row of toy bricks', DROP)
