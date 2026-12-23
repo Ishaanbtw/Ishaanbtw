@@ -82,7 +82,7 @@ for th, c in THEMES.items():
         ('linkedin', 'LinkedIn', f'<path d="M11 14v6.5M14.8 20.5V14M14.8 17c0-1.9 1.1-3 2.700-3s2.5 1.1 2.5 3v3.5"/><circle cx="11" cy="10.6" r="1.1" fill="{c["t1"]}" stroke="none"/>')]:
         d, e = path(label, 28, 20, 14, 500); w = round(e + 14, 1) if n == 'resume' else 31   # only the resume needs its name
         button(f'icon-{n}', th, w + (0 if n == 'linkedin' else 5), f'<rect x=".5" y=".5" width="{w-1}" height="29" rx="14.5" fill="{c["pill"]}" stroke="{c["line"]}"/><g fill="none" stroke="{c["t1"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{g}</g>' + (f'<path fill="{c["t1"]}" d="{d}"/>' if n == 'resume' else ''), label, 14)
-    DIM, R = c['t3'], 367   # R: the width of each half of the panel
+    DIM, R = c['t3'], 363   # R: the room inside each card
     drop = lambda x, y, i, b: f'<g transform="translate({x:.2f} {y})"><g class="b" style="animation-delay:{.15+i*.16:.2f}s">{b}</g></g>'
     # career: a brick timeline to scale. One stud is two months, from Jan 2022. The last brick grows with time
     now = dt.date.today(); DONE = -(-((now.year - 2022) * 12 + now.month) // 2); N2 = DONE + 3; V = R / N2
@@ -107,8 +107,8 @@ for th, c in THEMES.items():
         right += f'<g transform="translate(0 {y+6})"><g class="a"><g class="g" style="--d:16px;animation-delay:{w:.2f}s">{b}</g></g></g>'
         right += drop(0, y + 6, i + 3, b + f'<rect class="k" width="16" height="16" fill="#fff" opacity="0" style="animation-delay:{w:.2f}s"/>') + T(fit(m, 15.5, R - 42, 450), 42, y + 9, 15.5, c['t1'], 450) + T(f'{r}, {nice(t)}', 42, y + 29, 13.5, DIM)
     say = 'Career: ' + '; '.join(f'{p}, {q}' for p, q, _ in car) + '. Latest commits: ' + '; '.join(f'{m}, {nice(t)}' for t, _, _, m in com)
-    panel = lambda w, h, x: f'<g transform="translate(0 24)"><rect width="{w}" height="{h}" rx="8" fill="{c["t1"]}" opacity=".05"/>{x}</g>'
-    cut = lambda p: f'<path d="{p}" stroke="{c["t1"]}" stroke-opacity=".1"/>'
-    save('panel-wide', th, 846, 273, panel(846, 225, f'<g transform="translate(28 0)">{left}</g>' + cut('M423.5 28V197') + f'<g transform="translate(451 0)">{right}</g>'), say, DROP + LIVE)
-    save('panel-phone', th, 423, 490, panel(423, 446, f'<g transform="translate(28 0)">{left}</g>' + cut('M28 221.5H395') + f'<g transform="translate(28 221)">{right}</g>'), say, DROP + LIVE)
+    # two cards on the same grid as the project tiles; on phones they stack
+    card = lambda x, y, inside: f'<g transform="translate({x} {y})"><rect width="411" height="225" rx="8" fill="{c["t1"]}" opacity=".05"/><g transform="translate(24 0)">{inside}</g></g>'
+    save('cards-wide', th, 846, 273, card(0, 24, left) + card(435, 24, right), say, DROP + LIVE)
+    save('cards-phone', th, 411, 516, card(0, 24, left) + card(0, 269, right), say, DROP + LIVE)
     save('bricks', th, W, H + 22, f'<g transform="translate(0 16)">{pile}</g>', 'A row of toy bricks', DROP)

@@ -4,8 +4,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 S, G, MAIL = 'https://www.ishaan-gupta.in', 'https://github.com/Ishaanbtw', 'mailto:ishaangupta.888@gmail.com'
 def pic(n, alt, size=''): return f'<picture><source media="(prefers-color-scheme: light)" srcset="img/{n}-light.svg"><img src="img/{n}-dark.svg" alt="{alt}" {size} align="top"></picture>'
 src = lambda m, f: f'<source media="{m}" srcset="img/{f}.svg">'
-STORY = ('<picture>' + src('(max-width: 480px) and (prefers-color-scheme: light)', 'panel-phone-light') + src('(max-width: 480px)', 'panel-phone-dark') + src('(prefers-color-scheme: light)', 'panel-wide-light')
- + '<img src="img/panel-wide-dark.svg" alt="Career: 3 awards, then Onefinnet, now Product Designer at Cypherock. Next to it, my latest public commits." width="100%" align="top"></picture>')
+STORY = ('<picture>' + src('(max-width: 480px) and (prefers-color-scheme: light)', 'cards-phone-light') + src('(max-width: 480px)', 'cards-phone-dark') + src('(prefers-color-scheme: light)', 'cards-wide-light')
+ + '<img src="img/cards-wide-dark.svg" alt="Career: 3 awards, then Onefinnet, now Product Designer at Cypherock. Next to it, my latest public commits." width="100%" align="top"></picture>')
 a = lambda h, x: f'<a href="{h}">{x}</a>'
 tile = lambda n, alt, h: a(h, f'<img src="img/work-{n}.webp" alt="{alt}" width="50%" align="top">')
 PH, LT = '(max-width: 480px)', '(prefers-color-scheme: light)'
