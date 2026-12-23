@@ -20,6 +20,6 @@ links = '\n'.join(btn(*x) for x in [('cta-site', 'ishaan-gupta.in', S, 'left'), 
 open(ROOT + '/README.md', 'w').write('\n\n'.join([
  '<p>' + a(S, wide('head', 'I’m Ishaan, a product designer who engineers.')) + '</p>', '<p align="right">' + links + '</p>',
  '<p>' + a(S + '/about', STORY)
- + a(S, wide('projects', 'Projects')) + tile('n45', 'N45 Design System: live Storybook, 751 icons', 'https://ishaanbtw.github.io/n45-storybook/') + tile('rive', 'Rive + Claude Setup: describe an animation, watch it play', G + '/Rive-Claude-Setup')
+ + a(G + '?tab=overview', wide('year', 'My GitHub contributions over the last year, as a green graph')) + a(S, wide('projects', 'Projects')) + tile('n45', 'N45 Design System: live Storybook, 751 icons', 'https://ishaanbtw.github.io/n45-storybook/') + tile('rive', 'Rive + Claude Setup: describe an animation, watch it play', G + '/Rive-Claude-Setup')
  + tile('site', 'Portfolio: the code behind ishaan-gupta.in', G + '/Portfolio') + tile('cards', 'Cypherock X0: cold wallet case study', S + '/cypherock-x0')
  + a(S + '/play', pic('bricks', 'A row of toy bricks', 'width="100%"')) + '</p>']) + '\n')

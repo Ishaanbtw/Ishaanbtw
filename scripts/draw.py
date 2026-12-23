@@ -163,6 +163,26 @@ for th, c in THEMES.items():
     A1, A2 = left + shade + words, right + says
     save('now-wide', th, 846, 214, col(0, 11, A1) + col(435, 11, A2), say, DROP + LIVE + ALIVE)
     save('now-phone', th, 411, 432, col(0, 11, A1) + col(0, 229, A2), say, DROP + LIVE + ALIVE)
+    # GitHub's green graph, its colours and layout, moved up. Phones show the last half year so the squares stay readable
+    GREEN = ('#151b23', '#033a16', '#196c2e', '#2ea043', '#56d364') if th == 'dark' else ('#eff2f5', '#aceebb', '#4ac26b', '#2da44e', '#116329')
+    day0, day1, busy = dt.date.fromisoformat(A['from']), dt.date.fromisoformat(A['to']), sorted(A['days'].values())
+    level = lambda n: 0 if not n else 1 + sum(n > busy[len(busy) * q // 4] for q in (1, 2, 3))
+    def graph(w, weeks, span):
+        first = day0 + dt.timedelta(weeks=53 - weeks); pad, gut = 20, 34; u = (w - 2 * pad - gut + 3) / weeks; z = u * .78; top = 56 + 62
+        o, total, last = '', 0, -9
+        for i in range((day1 - first).days + 1):
+            d = first + dt.timedelta(days=i); n = A['days'].get(str(d), 0); total += n; x = pad + gut + i // 7 * u
+            o += f'<rect x="{x:.1f}" y="{top + i % 7 * u:.1f}" width="{z:.1f}" height="{z:.1f}" rx="{z*.2:.1f}" fill="{GREEN[level(n)]}"/>'
+            if i % 7 == 0 and (d.day <= 7 or i == 0 and d.day <= 14) and i // 7 - last > 2 and i // 7 < weeks - 1: o += T(f'{d:%b}', x, top - 9, 12, c['t1']); last = i // 7
+        for j, t in ((1, 'Mon'), (3, 'Wed'), (5, 'Fri')): o += T(t, pad, top + j * u + z * .5 + 4, 12, c['t1'])
+        y = top + 7 * u + 18; x = w - pad - width('More', 12); o += T('More', x, y, 12, DIM)
+        for g in GREEN[::-1]: x -= 15; o += f'<rect x="{x:.1f}" y="{y-10:.1f}" width="11" height="11" rx="2.2" fill="{g}"/>'
+        o += T('Less', x - 6 - width('Less', 12), y, 12, DIM)
+        h = y + 18; box = '#3d444d' if th == 'dark' else '#d1d9e0'
+        text = f'{total} contributions in the last {span}'
+        return f'<rect x=".5" y="{56+24.5}" width="{w-1}" height="{h-56-25:.1f}" rx="6" fill="none" stroke="{box}"/>' + T(text, 0, 56 + 11, 15.5, c['t1'], 450) + o, round(h), text
+    for n, w, weeks, span in (('wide', 846, 53, 'year'), ('phone', 411, 27, 'six months')):
+        o, h, text = graph(w, weeks, span); save('year-' + n, th, w, h, o, text)
     for n, w in (('wide', 846), ('phone', 411)): save('projects-' + n, th, w, 86, T('Projects', 0, 66, 14, DIM), 'Projects')
     if th == 'dark':   # the project pictures look the same in both themes, so one lit version each
         for n, x, p, q in (('n45', 0, 'N45 Design System', 'Live Storybook, 751 icons'), ('rive', 12, 'Rive + Claude Setup', 'Describe an animation, watch it play'),
