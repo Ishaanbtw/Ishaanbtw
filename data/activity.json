@@ -1,38 +1,38 @@
 {
  "log": [
   [
+   "2026-12-30T16:11",
+   "Portfolio",
+   "b71d1ad",
+   "Punch: the ending always finishes, and a reload keeps your place"
+  ],
+  [
+   "2026-12-30T15:56",
+   "Portfolio",
+   "f24b684",
+   "Punch: the live app, journey map and media"
+  ],
+  [
+   "2026-12-30T15:56",
+   "Portfolio",
+   "ef5f822",
+   "Add the Punch case study"
+  ],
+  [
+   "2026-12-30T15:56",
+   "Portfolio",
+   "2338e52",
+   "Punch: sitemap, IshaanLLM answers, cache version"
+  ],
+  [
    "2026-12-23T14:58",
    "Portfolio",
    "642ec03",
    "Link to my GitHub profile, with an icon on phones"
-  ],
-  [
-   "2026-12-23T13:34",
-   "Rive-Claude-Setup",
-   "03e61d1",
-   "Update links for the new GitHub username"
-  ],
-  [
-   "2026-12-21T15:59",
-   "Portfolio",
-   "fdf7af8",
-   "Image switches finish by themselves instead of following the scroll"
-  ],
-  [
-   "2026-12-21T14:25",
-   "Portfolio",
-   "264f813",
-   "X0 case study: 87% accuracy, add Storybook step"
-  ],
-  [
-   "2026-12-19T18:48",
-   "n45-storybook",
-   "161b633",
-   "Publish N45 Storybook (2026-12-19T13:18Z)"
   ]
  ],
  "from": "2025-12-28",
- "to": "2026-12-30",
+ "to": "2026-12-31",
  "days": {
   "2026-08-04": 1,
   "2026-08-10": 1,
@@ -80,6 +80,7 @@
   "2026-12-19": 2,
   "2026-12-21": 2,
   "2026-12-22": 2,
-  "2026-12-23": 14
+  "2026-12-23": 14,
+  "2026-12-30": 4
  }
 }
