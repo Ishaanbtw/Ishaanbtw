@@ -1,6 +1,12 @@
 {
  "log": [
   [
+   "2027-01-02T02:14",
+   "Portfolio",
+   "b5114e1",
+   "Faster loading and smoother scrolling, same look"
+  ],
+  [
    "2027-01-01T00:02",
    "Portfolio",
    "b446836",
@@ -23,16 +29,10 @@
    "Portfolio",
    "702213e",
    "Punch phone screens: the app's real font"
-  ],
-  [
-   "2026-12-31T23:03",
-   "Portfolio",
-   "5606dc7",
-   "Punch: new version numbers for the phone pictures and flow videos"
   ]
  ],
  "from": "2025-12-28",
- "to": "2027-01-01",
+ "to": "2027-01-02",
  "days": {
   "2026-08-04": 1,
   "2026-08-10": 1,
@@ -83,6 +83,7 @@
   "2026-12-23": 14,
   "2026-12-30": 4,
   "2026-12-31": 31,
-  "2027-01-01": 1
+  "2027-01-01": 1,
+  "2027-01-02": 1
  }
 }
